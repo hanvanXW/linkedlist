@@ -1,0 +1,176 @@
+#include <iostream> // 引入输入输出流库，用于控制台输入输出
+#include <string> // 引入字符串库，使用 std::string
+using namespace std; // 使用 std 命名空间，简化代码书写
+
+template<class T> // 模板定义，支持任意类型的节点
+class Node { // 单链表的节点类定义
+public:
+    T data; // 存储节点数据的成员
+    Node<T>* Next; // 指向下一个节点的指针成员
+
+    Node() // 默认构造函数
+        : data(), Next(nullptr) // 初始化数据为默认值，Next 指针为空
+    {
+    }
+
+    Node(const T& nd, Node<T>* newnext = nullptr) // 带参数的构造函数，接收数据和可选的下一个节点指针
+        : data(nd), Next(newnext) // 使用初始化列表设置 data 和 Next
+    {
+    }
+};
+
+template<class T> // 链表模板定义，支持任意数据类型
+class linklist { // 单链表类定义
+private:
+    Node<T>* ptr_head; // 指向链表头节点的指针（头指针）
+    int sz; // 保存链表中元素数量的计数器
+public:
+    linklist() // 链表构造函数
+        : ptr_head(nullptr), sz(0) // 初始化头指针为空，大小为 0
+    {
+    }
+
+    ~linklist() // 链表析构函数，用于释放所有节点的内存
+    {
+        Node<T>* cur = ptr_head; // 从头节点开始遍历
+        while (cur) { // 当当前节点不为空时循环
+            Node<T>* next = cur->Next; // 保存下一个节点指针
+            delete cur; // 释放当前节点内存
+            cur = next; // 移动到下一个节点继续释放
+        }
+    }
+
+    void adddata(const T& newdata) // 在链表末尾添加新数据的成员函数
+    {
+        Node<T>* new_ptr_node = new Node<T>(newdata); // 为新数据分配一个新节点
+        if (!ptr_head) { // 如果当前链表为空（头指针为空）
+            ptr_head = new_ptr_node; // 将新节点设为头节点
+        }
+        else {
+            Node<T>* ptr_cur = ptr_head; // 从头节点开始遍历以寻找末尾
+            while (ptr_cur->Next) { // 当存在下一个节点时继续向后移动
+                ptr_cur = ptr_cur->Next; // 移动到下一个节点
+            }
+            ptr_cur->Next = new_ptr_node; // 将新节点连接到链表末尾
+        }
+        ++sz; // 链表大小加一
+    }
+
+    // returns pointer to node containing data that equals target (uses operator==)
+    Node<T>* searchdata(const T& targetdata) // 查找与目标数据相等的节点并返回该节点指针
+    {
+        Node<T>* ptr_cur = ptr_head; // 从头节点开始遍历
+        while (ptr_cur) { // 当当前节点不为空时循环
+            if (ptr_cur->data == targetdata) { // 如果当前节点的数据与目标数据相等（使用 == 运算符）
+                return ptr_cur; // 返回找到的节点指针
+            }
+            ptr_cur = ptr_cur->Next; // 移动到下一个节点继续查找
+        }
+        return nullptr; // 未找到时返回空指针
+    }
+
+    int size() const { return sz; } // 返回链表当前大小的成员函数
+};
+
+class student // 学生类定义，用于存储学生信息
+{
+private:
+    string id; // 学号
+    string name; // 姓名
+    string major; // 专业
+    float gpa; // 平均绩点
+public:
+    student() // 默认构造函数
+        : id(), name(), major(), gpa(0.0f) // 初始化各成员为默认值或 0
+    {
+    }
+    student(const string& newid, const string& newname, const string& newmajor, float newgpa) // 带参数构造函数
+        : id(newid), name(newname), major(newmajor), gpa(newgpa) // 使用初始化列表设置成员
+    {
+    }
+    string getid() const { return id; } // 返回学号的访问器
+    string getname() const { return name; } // 返回姓名的访问器
+    string getmajor() const { return major; } // 返回专业的访问器
+    float getgpa() const { return gpa; } // 返回 gpa 的访问器
+
+    student& operator=(const student& rhs) = default; // 默认赋值运算符
+
+    bool operator==(const student& s) const // 重载相等运算符，仅比较学号
+    {
+        // only compare id
+        return this->id == s.id; // 学号相同则认为学生相同
+    }
+
+    friend ostream& operator<<(ostream& os, const student& s) // 重载输出运算符，便于打印学生信息
+    {
+        os << "学生的学号为：" << s.id << "\n"; // 输出学号
+        os << "学生的姓名为：" << s.name << "\n"; // 输出姓名
+        os << "学生的专业为：" << s.major << "\n"; // 输出专业
+        os << "学生的gpa为：" << s.gpa << "\n"; // 输出 gpa
+        return os; // 返回输出流以支持链式调用
+    }
+};
+
+int main() // 程序入口函数
+{
+    char choice; // 存储用户选择的字符
+    linklist<student> student_management; // 创建一个存储 student 的单链表实例
+
+    cout << "欢迎来到学生系统" << endl; // 欢迎信息输出
+
+    while (true) // 主循环，直到用户选择退出
+    {
+        cout << "请输入你的选择: a-增加学生  s-查找学生  q-退出系统\n"; // 提示用户输入操作
+        cout << "> "; // 提示符
+        if (!(cin >> choice)) break; // 读取用户输入的操作字符，若输入失败则退出循环
+
+        switch (choice) // 根据用户选择执行不同操作
+        {
+        case 'a': // 增加学生操作
+        case 'A': // 支持大写 A
+        {
+            string id, name, major; // 临时变量用于读取输入的学号、姓名、专业
+            float gpa; // 临时变量用于读取输入的 gpa
+            cout << "请输入学生的学号: "; // 提示输入学号
+            cin >> id; // 读取学号
+            cout << "请输入学生的姓名: "; // 提示输入姓名
+            cin >> name; // 读取姓名
+            cout << "请输入学生的专业: "; // 提示输入专业
+            cin >> major; // 读取专业
+            cout << "请输入学生的gpa: "; // 提示输入 gpa
+            cin >> gpa; // 读取 gpa
+            student_management.adddata(student(id, name, major, gpa)); // 将新学生添加到链表中
+            cout << "添加完成\n"; // 输出添加完成提示
+            break; // 结束 case
+        }
+        case 's': // 查找学生操作
+        case 'S': // 支持大写 S
+        {
+            string id; // 临时变量用于读取要查找的学号
+            cout << "请输入要查找的学生学号: "; // 提示输入要查找的学号
+            cin >> id; // 读取学号
+            student target; // 创建一个临时 student 对象用于比较
+            // create a temporary student with only id set for comparison
+            target = student(id, "", "", 0.0f); // 用输入的学号构造目标对象，其他字段为空
+            Node<student>* found = student_management.searchdata(target); // 在链表中查找匹配的学生节点
+            if (found) { // 如果找到了
+                cout << "找到学生:\n" << found->data; // 输出找到的学生信息
+            }
+            else {
+                cout << "未找到学生" << endl; // 若未找到则提示
+            }
+            break; // 结束 case
+        }
+        case 'q': // 退出操作
+        case 'Q': // 支持大写 Q
+            cout << "退出系统" << endl; // 输出退出提示
+            return 0; // 结束程序并返回 0
+        default: // 其他无效输入
+            cout << "无效输入" << endl; // 提示无效输入
+            break; // 结束 default
+        }
+    }
+
+    cout << "退出系统" << endl; // 循环外的退出提示（备用）
+    return 0; // 返回 0 表示正常结束
+}
